@@ -106,11 +106,11 @@ O/P->
 
 
 function* myGeneratorFunction(){
-console.log("Hello generator!")
-yield "Yield result one"
-console.log("Hello generator again!")
-yield "Yield result two"
-return "Generator is done"
+    console.log("Hello generator!")
+    yield "Yield result one"
+    console.log("Hello generator again!")
+    yield "Yield result two"
+    return "Generator is done"
 }
 const gen = myGeneratorFunction()
 console.log("Calling next the first time")
