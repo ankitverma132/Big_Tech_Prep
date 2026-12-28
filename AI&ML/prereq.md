@@ -55,3 +55,17 @@ I would simplify the earlier roadmap. You don't need to become a Data Scientist 
    ![alt text](image-12.png)
 
    
+
+
+Topic	Start time
+Probability basics	00:02:00
+Conditional probability	00:24:27
+Bayes' theorem	00:42:20
+Random variables	01:30:53
+Mean, median, mode	01:35:49
+Standard deviation	01:44:10
+Covariance	02:04:52
+Correlation	02:17:10
+Normal distribution	02:54:24
+Population and samples	03:24:43
+Central Limit Theorem	03:36:57
