@@ -49,8 +49,29 @@ import java.util.*;
         }
         return containDup;
     }
+     public static boolean containsDuplicateInPlace(int[] nums) {
+         boolean containDup = false;
+         Arrays.sort(nums);
+         if(nums.length == 1)
+             return false;
+
+         int i = 0;
+         int j = 1;
+
+         while(j<nums.length){
+             if(nums[i] == nums[j]){
+                 return true;
+             }
+             i++;
+             j++;
+         }
+
+         return containDup;
+     }
      public static void main(String[] args) {
          System.out.println(containsDuplicate(new int[]{1, 2, 3, 1})); // true
          System.out.println(containsDuplicate(new int[]{1, 2, 3, 4})); // false
+         System.out.println(containsDuplicateInPlace(new int[]{1, 2, 3, 1})); // true
+         System.out.println(containsDuplicateInPlace(new int[]{1, 2, 3, 4})); // false
      }
 }
