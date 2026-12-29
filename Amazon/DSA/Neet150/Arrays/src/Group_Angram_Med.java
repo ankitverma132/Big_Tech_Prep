@@ -77,14 +77,47 @@ public class Group_Angram_Med {
 
     }
 
+    public static List<ArrayList<String>> groupAnagramsWithOutSort(String[] strs) {
+
+        List<ArrayList<String>> list = new ArrayList<>();
+        Map<String, ArrayList<String>> map = new HashMap<>();
+
+        for(String str : strs){
+            StringBuilder key = new StringBuilder();
+            int[] arr = new int[26];
+            for(char c : str.toCharArray()){
+               arr[c-'a']++;
+            }
+            for(int n : arr){
+                key.append('#');
+                key.append(n);
+            }
+            if(map.containsKey(key.toString())){
+                ArrayList<String> value = map.get(key.toString());
+                value.add(str);
+                map.put(key.toString(), value);
+            }else{
+                ArrayList<String> value = new ArrayList<>();
+                value.add(str);
+                map.put(key.toString(), value);
+            }
+        }
+
+        for(Map.Entry<String, ArrayList<String>> entry : map.entrySet()) {
+            list.add(entry.getValue());
+        }
+        return list;
+    }
 
 
     public static void main(String[] args) {
         String[] strs1 = {"eat","tea","tan","ate","nat","bat"};
         String[] strs2 = {""};
         String[] strs3 = {"a"};
-        System.out.println(groupAnagramsHashMap(strs1));
-        System.out.println(groupAnagramsHashMap(strs2));
-        System.out.println(groupAnagramsHashMap(strs3));
+        String[] strs4 = {"bdddddddddd","bbbbbbbbbbc"};
+        System.out.println(groupAnagramsWithOutSort(strs1));
+        System.out.println(groupAnagramsWithOutSort(strs2));
+        System.out.println(groupAnagramsWithOutSort(strs3));
+        System.out.println(groupAnagramsWithOutSort(strs4));
     }
 }
