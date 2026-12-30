@@ -1,5 +1,5 @@
 public class Sort_0_1_2_Med {
-    
+
     public static void sort012BubbleSort(int[] arr){
         //Bubble sort
         for(int i = 0; i < arr.length; i++){
