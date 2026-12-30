@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class Top_K_Freq_Elem {
+public class Top_K_Freq_Elem_Med {
 
     public static int[] topKFreqElemJava8(int[] nums, int k){
         HashMap<Integer, Integer> map = new HashMap<>();
