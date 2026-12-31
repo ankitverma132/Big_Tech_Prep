@@ -181,7 +181,6 @@ function* myGeneratorFunction() {
 const gen = myGeneratorFunction();
 
 console.log(gen.next()); // { value: 4, done: false }
-console.log(gen.next()); // two plus two equals: undefined
 console.log(gen.next(5)); // two plus two equals: 5
 ```
 
@@ -216,7 +215,7 @@ Effects are plain JavaScript objects that tell the Redux Saga middleware what op
 
 ## `take`
 
-`take(pattern)` waits for a matching action and suspends the saga until that action is dispatched.
+`take(pattern)` pauses a generator saga until a matching Redux action is dispatched, then resumes and gives you that action object.
 
 ```js
 const action = yield take('LOGIN');
@@ -240,6 +239,51 @@ console.log(action.type); // LOGIN
 console.log(action.payload);
 ```
 
+### Waiting for a Login Action
+
+```js
+import { take, call, put } from 'redux-saga/effects';
+
+function* loginFlow() {
+  while (true) {
+    // Pause until a LOGIN_REQUEST action is dispatched.
+    const action = yield take('LOGIN_REQUEST');
+
+    try {
+      const user = yield call(apiLogin, action.payload);
+      yield put({ type: 'LOGIN_SUCCESS', payload: user });
+    } catch (error) {
+      yield put({ type: 'LOGIN_FAILURE', error: error.message });
+    }
+  }
+}
+```
+
+### Waiting for Success or Failure
+
+```js
+import { take, put, call } from 'redux-saga/effects';
+
+function* watchAuthFlow() {
+  while (true) {
+    // Wait for a login request.
+    const { payload } = yield take('LOGIN_REQUEST');
+
+    // Start login API call (non-blocking or handled elsewhere)
+    // ...
+
+    // Pause until success or failure is dispatched.
+    const action = yield take(['LOGIN_SUCCESS', 'LOGIN_FAILURE']);
+
+    if (action.type === 'LOGIN_SUCCESS') {
+      yield put({ type: 'REDIRECT_TO_DASHBOARD' });
+    } else {
+      yield put({ type: 'SHOW_ERROR_TOAST', error: action.error });
+    }
+  }
+}
+```
+
 `take` is useful when actions must occur in a specific order, such as waiting for `LOGIN` and then `LOGOUT`.
 
 ---
@@ -261,6 +305,35 @@ Key characteristics:
 - Rapid actions can start multiple tasks concurrently.
 - Tasks may finish in a nondeterministic order.
 - Suitable for logging, analytics, and independent data fetches.
+
+```js
+import { call, put, takeEvery } from 'redux-saga/effects';
+
+// 1. Mock API call
+const fetchUserApi = (userId) =>
+  fetch(`https://typicode.com{userId}`).then((res) =>
+    res.json()
+  );
+
+// 2. Worker Saga: runs every time 'USER_FETCH_REQUESTED' is dispatched
+function* fetchUser(action) {
+  try {
+    // Pause and wait for the API promise to resolve
+    const user = yield call(fetchUserApi, action.payload.userId);
+
+    // Dispatch a success action with the fetched data
+    yield put({ type: 'USER_FETCH_SUCCEEDED', payload: user });
+  } catch (error) {
+    // Dispatch a failure action if the API call throws an error
+    yield put({ type: 'USER_FETCH_FAILED', payload: error.message });
+  }
+}
+
+// 3. Watcher Saga: listens for the action and spawns a new fetchUser task
+export function* watchFetchUser() {
+  yield takeEvery('USER_FETCH_REQUESTED', fetchUser);
+}
+```
 
 ---
 
@@ -292,6 +365,36 @@ function* search(action) {
 }
 ```
 
+```js
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+// Mock API call
+const fetchUserApi = (userId) =>
+  fetch(`https://typicode.com{userId}`).then(res => res.json());
+
+// 1. Worker Saga: Executes the async task
+function* fetchUserWorker(action) {
+  try {
+    // Pause and wait for the API promise to resolve
+    const user = yield call(fetchUserApi, action.payload.userId);
+
+    // Dispatch a success action with the retrieved data
+    yield put({ type: 'USER_FETCH_SUCCEEDED', payload: user });
+  } catch (error) {
+    // Dispatch a failure action if the request fails
+    yield put({ type: 'USER_FETCH_FAILED', payload: error.message });
+  }
+}
+
+// 2. Watcher Saga: Listens for dispatched actions
+function* watchFetchUser() {
+  // Cancels any pending fetchUserWorker if a new USER_FETCH_REQUESTED is dispatched
+  yield takeLatest('USER_FETCH_REQUESTED', fetchUserWorker);
+}
+
+export default watchFetchUser;
+```
+
 ---
 
 ## `takeLeading`
@@ -311,6 +414,25 @@ It is useful for form submissions and login requests where duplicate requests mu
 | `takeEvery` | Runs every task concurrently. |
 | `takeLatest` | Cancels the previous task and runs the latest one. |
 | `takeLeading` | Runs the first task and ignores later actions until it finishes. |
+
+```js
+import { takeLeading, call, put } from 'redux-saga/effects';
+
+// 1. Worker Saga: performs the async task
+function* submitOrderSaga(action) {
+  try {
+    const response = yield call(api.submitOrder, action.payload);
+    yield put({ type: 'SUBMIT_ORDER_SUCCESS', payload: response });
+  } catch (error) {
+    yield put({ type: 'SUBMIT_ORDER_FAILURE', error: error.message });
+  }
+}
+
+// 2. Watcher Saga: uses takeLeading to ignore extra clicks while running
+export function* watchOrderSubmission() {
+  yield takeLeading('SUBMIT_ORDER_REQUEST', submitOrderSaga);
+}
+```
 
 ---
 
@@ -332,6 +454,32 @@ Key characteristics:
 - It is non-blocking.
 - The saga resumes immediately after dispatching the action.
 
+```js
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+// 1. Worker Saga: handles the async task and dispatches results
+function* fetchUserSaga(action) {
+  try {
+    // Call an API (pauses until the promise resolves)
+    const user = yield call(fetch, `/api/users/${action.payload.userId}`);
+    const data = yield user.json();
+
+    // Dispatch a success action to the Redux store
+    yield put({ type: 'USER_FETCH_SUCCEEDED', payload: data });
+  } catch (error) {
+    // Dispatch a failure action if an error occurs
+    yield put({ type: 'USER_FETCH_FAILED', message: error.message });
+  }
+}
+
+// 2. Watcher Saga: listens for the trigger action
+function* mySaga() {
+  yield takeLatest('USER_FETCH_REQUESTED', fetchUserSaga);
+}
+
+export default mySaga;
+```
+
 ---
 
 ## `call`
@@ -351,6 +499,35 @@ Key characteristics:
 - A Promise rejection or thrown error is raised inside the generator and can be handled with `try/catch`.
 
 ```js
+import { call, put, takeEvery } from 'redux-saga/effects';
+
+// 1. A standard async function (e.g., fetching data from an API)
+const fetchUserApi = (userId) => {
+  return fetch(`https://typicode.com{userId}`)
+    .then((response) => response.json());
+};
+
+// 2. Worker Saga: pauses at `yield call` until the Promise resolves
+function* fetchUserWorker(action) {
+  try {
+    // Syntax: yield call(fn, ...args)
+    const user = yield call(fetchUserApi, action.payload.userId);
+
+    // Dispatch a success action with the returned data
+    yield put({ type: 'USER_FETCH_SUCCEEDED', user });
+  } catch (error) {
+    // Dispatch a failure action if the API call rejects
+    yield put({ type: 'USER_FETCH_FAILED', message: error.message });
+  }
+}
+
+// 3. Watcher Saga: listens for actions and triggers the worker
+function* watchFetchUser() {
+  yield takeEvery('USER_FETCH_REQUESTED', fetchUserWorker);
+}
+```
+
+```js
 function* fetchUsers() {
   try {
     const users = yield call(apiFetchUsers);
@@ -366,6 +543,8 @@ function* fetchUsers() {
 ## `all`
 
 `all([...effects])` runs multiple effects in parallel and waits for all of them to complete.
+
+If any effect inside `yield all([...])` fails, `all` throws at that `yield`; sibling saga effects are cancelled.
 
 ```js
 import { all, call, put } from 'redux-saga/effects';
@@ -428,6 +607,35 @@ Use cases:
 - Polling or WebSocket connections.
 - Managing long-running background tasks.
 
+```js
+import { fork, call, put, takeLatest } from 'redux-saga/effects';
+
+// Worker sagas that run in the background
+function* fetchUsers() {
+  const users = yield call(fetch, '/api/users').then(res => res.json());
+  yield put({ type: 'FETCH_USERS_SUCCESS', payload: users });
+}
+
+function* fetchPosts() {
+  const posts = yield call(fetch, '/api/posts').then(res => res.json());
+  yield put({ type: 'FETCH_POSTS_SUCCESS', payload: posts });
+}
+
+// Main saga using yield fork
+function* loadDashboardSaga() {
+  // Both tasks start immediately without waiting for the other to finish
+  const usersTask = yield fork(fetchUsers);
+  const postsTask = yield fork(fetchPosts);
+
+  // This logs immediately, before the API calls resolve
+  console.log('Dashboard requests started in the background!');
+}
+
+export function* watchDashboard() {
+  yield takeLatest('LOAD_DASHBOARD', loadDashboardSaga);
+}
+```
+
 ---
 
 ## `cancel`
@@ -469,6 +677,61 @@ Use cancellation for:
 - Stopping polling or background synchronization.
 - Freeing resources after navigation or logout.
 - Preventing stale data from being processed.
+
+### Example: Start and Cancel a Background Task
+
+```js
+import { take, put, call, fork, cancel, cancelled, delay } from 'redux-saga/effects';
+
+// Background worker task
+function* backgroundSync() {
+  try {
+    while (true) {
+      const data = yield call(fetchApiData);
+      yield put({ type: 'SYNC_SUCCESS', payload: data });
+      yield delay(5000); // Wait 5 seconds before next sync
+    }
+  } finally {
+    // Check if the task was explicitly cancelled
+    if (yield cancelled()) {
+      yield put({ type: 'SYNC_CANCELLED' });
+    }
+  }
+}
+
+// Watcher saga
+export function* watchSync() {
+  while (yield take('START_SYNC')) {
+    // 1. Start the task in the background
+    const syncTask = yield fork(backgroundSync);
+
+    // 2. Wait for the user to dispatch a stop action
+    yield take('STOP_SYNC');
+
+    // 3. Cancel the background task
+    yield cancel(syncTask);
+  }
+}
+```
+
+Sequence:
+
+1. `yield fork(backgroundSync)` starts `backgroundSync` in the background and returns its task handle as `syncTask`. The watcher continues.
+2. `yield take('STOP_SYNC')` pauses the watcher until that action arrives.
+3. When it arrives, the watcher resumes and runs `yield cancel(syncTask)`.
+4. Saga cancels `backgroundSync`, which runs its `finally` block.
+5. `yield cancelled()` returns `true`, so `SYNC_CANCELLED` is dispatched.
+
+### Register the Watcher in the Root Saga
+
+```js
+import { all, fork } from 'redux-saga/effects';
+import { watchSync } from './watchSync';
+
+export default function* rootSaga() {
+  yield all([fork(watchSync)]);
+}
+```
 
 ---
 
