@@ -108,3 +108,11 @@
 - Food delivery system
 - Ride-sharing system
 - Inventory management system
+
+
+
+
+
+Index:
+Solid Principles
+Strategy Design Pattern

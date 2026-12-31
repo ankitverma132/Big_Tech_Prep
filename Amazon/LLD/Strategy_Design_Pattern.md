@@ -1,22 +1,34 @@
-# **Strategy Design Pattern & Example**
+# Strategy Design Pattern
 
-Strategy is a behavioural design pattern.
-Instead of hardcoding behaviour inside a class, we extract that behaviour into separate classes and inject whichever behaviour we need.
+The Strategy pattern is a behavioral design pattern. It extracts interchangeable behavior into separate classes and allows a class to use the required behavior through composition.
 
-## What problem does it solve?
-Let's take your Vehicle example.
+## Table of Contents
 
-We have three types of vehicles:
-- Sports Vehicle
-- Passenger Vehicle
-- Off-road Vehicle
-All three extend a common Vehicle class.
+- [Problem](#problem)
+- [Solution](#solution)
+- [Complete Java Example](#complete-java-example)
+- [Changing Strategy at Runtime](#changing-strategy-at-runtime)
+- [Advantages](#advantages)
+- [UML Diagram](#uml-diagram)
 
-Without Strategy Pattern
-Initially, we might implement drive() in the parent class:
+---
 
+## Problem
+
+Consider these vehicle types:
+
+- Sports vehicle
+- Passenger vehicle
+- Off-road vehicle
+
+All vehicles may extend a common `Vehicle` class.
+
+### Without the Strategy Pattern
+
+The initial implementation might place the driving behavior in the parent class:
+
+```java
 class Vehicle {
-
     public void drive() {
         System.out.println("Normal driving");
     }
@@ -30,31 +42,36 @@ class PassengerVehicle extends Vehicle {
 
 class OffRoadVehicle extends Vehicle {
 }
+```
 
-This works, but imagine:
-- Multiple vehicles need sports driving.
-- Multiple vehicles need off-road driving.
-- New driving behaviours are introduced.
-- Different vehicles need to share or switch behaviours.
+This approach causes several problems:
 
-We start duplicating code across classes.
+- Multiple vehicles may need the same driving behavior.
+- Different vehicles may require different behavior.
+- New behavior can require changes to existing classes.
+- Implementation details are duplicated across the hierarchy.
+- The driving behavior is tightly coupled to the vehicle classes.
 
-Vehical can have duplicate code because they will provide same implementation for driver method.
+---
 
-**The actual problem is that driving behaviour is tightly coupled to vehicle classes.**
+## Solution
 
-### Solution using Strategy Pattern
-We separate driving behaviour from vehicle classes.
-Step 1: Create a strategy interface
+Separate the driving behavior from the vehicle classes.
+
+### 1. Create a strategy interface
+
+```java
 interface DriveStrategy {
     void drive();
 }
+```
 
-This defines a common contract for all driving strategies.
-Step 2: Implement different strategies
+This interface defines a common contract for all driving strategies.
 
+### 2. Implement the strategies
+
+```java
 class NormalDriveStrategy implements DriveStrategy {
-
     @Override
     public void drive() {
         System.out.println("Normal driving");
@@ -62,7 +79,6 @@ class NormalDriveStrategy implements DriveStrategy {
 }
 
 class SportsDriveStrategy implements DriveStrategy {
-
     @Override
     public void drive() {
         System.out.println("Sports driving");
@@ -70,19 +86,19 @@ class SportsDriveStrategy implements DriveStrategy {
 }
 
 class OffRoadDriveStrategy implements DriveStrategy {
-
     @Override
     public void drive() {
         System.out.println("Off-road driving");
     }
 }
+```
 
-Each class has its own driving algorithm.
-Step 3: Create the parent Vehicle class
-Instead of implementing driving behaviour directly, Vehicle uses a DriveStrategy.
+Each concrete strategy has its own implementation of `drive()`.
 
+### 3. Add the strategy to the `Vehicle` class
+
+```java
 class Vehicle {
-
     private DriveStrategy driveStrategy;
 
     public Vehicle(DriveStrategy driveStrategy) {
@@ -93,39 +109,43 @@ class Vehicle {
         driveStrategy.drive();
     }
 }
+```
 
-Notice:
-- Vehicle HAS-A DriveStrategy.
-- Vehicle doesn't know which concrete strategy it is using.
-- It only knows the DriveStrategy interface.
+Important relationships:
 
-Step 4: Create child vehicle classes
+- `Vehicle` **HAS-A** `DriveStrategy`.
+- `Vehicle` does not know which concrete strategy it is using.
+- `Vehicle` depends on the `DriveStrategy` abstraction.
 
+### 4. Configure strategies in child classes
+
+```java
 class SportsVehicle extends Vehicle {
-
     public SportsVehicle() {
         super(new SportsDriveStrategy());
     }
 }
-class PassengerVehicle extends Vehicle {
 
+class PassengerVehicle extends Vehicle {
     public PassengerVehicle() {
         super(new NormalDriveStrategy());
     }
 }
 
 class OffRoadVehicle extends Vehicle {
-
     public OffRoadVehicle() {
         super(new OffRoadDriveStrategy());
     }
 }
+```
 
-Test the implementation
+---
+
+## Complete Java Example
+
+```java
 public class Main {
-
     public static void main(String[] args) {
-
         Vehicle sports = new SportsVehicle();
         sports.drive();
 
@@ -136,37 +156,59 @@ public class Main {
         offRoad.drive();
     }
 }
+```
 
-### Bonus: Change strategy at runtime
-This is one of the biggest advantages.
+Output:
 
-We can add a setter to Vehicle:
+```text
+Sports driving
+Normal driving
+Off-road driving
+```
+
+---
+
+## Changing Strategy at Runtime
+
+Add a setter to the `Vehicle` class:
+
+```java
 public void setDriveStrategy(DriveStrategy strategy) {
     this.driveStrategy = strategy;
 }
-Now:
+```
 
+The behavior can then be changed while the object is running:
+
+```java
 Vehicle vehicle = new PassengerVehicle();
 
-vehicle.drive(); 
-// Normal driving
+vehicle.drive(); // Normal driving
 
 vehicle.setDriveStrategy(new SportsDriveStrategy());
 
-vehicle.drive();
-// Sports driving
+vehicle.drive(); // Sports driving
+```
 
+This flexibility allows a vehicle to change behavior without changing its concrete class.
 
-## Advantages and interview takeaways
-Concept	            Application
-Composition	        Vehicle HAS-A DriveStrategy
-Polymorphism	    Different strategies implement drive()
-OCP	                Add new strategies without modifying existing ones
-DIP	                Vehicle depends on the interface
-Code reuse	        Multiple vehicles can reuse the same strategy
-Runtime             flexibility	Change behaviour dynamically
+---
 
-#### Strategy Pattern is a behavioural design pattern that encapsulates interchangeable behaviours into separate classes and allows the client to select or change the behaviour without modifying the class that uses it.
+## Advantages
 
-## UML diagram
-![alt text](image-1.png)
+| Concept | Application |
+| --- | --- |
+| Composition | `Vehicle` has a `DriveStrategy`. |
+| Polymorphism | Every strategy implements `drive()` differently. |
+| Open/Closed Principle | New strategies can be added without modifying existing strategies or vehicle logic. |
+| Dependency Inversion | `Vehicle` depends on the `DriveStrategy` interface. |
+| Code reuse | Multiple vehicles can reuse the same strategy. |
+| Runtime flexibility | Behavior can be changed dynamically. |
+
+> The Strategy pattern encapsulates interchangeable behaviors into separate classes and allows the client to select or change the behavior without modifying the class that uses it.
+
+---
+
+## UML Diagram
+
+![Strategy pattern UML diagram](image-1.png)

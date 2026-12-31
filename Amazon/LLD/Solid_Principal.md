@@ -1,18 +1,25 @@
-# **SOLID Design Principles**
+# SOLID Design Principles
 
-Benifits of using Solid Principles:
-- Improves maintainability & testability.
-- Reduces coupling.
-- Improves extensibility. Safer feature additions.
-- More reuse & smoother teamwork. Less technical debt over time.
+SOLID principles improve maintainability, testability, and extensibility while reducing coupling.
 
-## 1. S — Single Responsibility Principle (SRP)
-A class should have only one reason to change.
+## Table of Contents
 
-In simple words, a class should have one responsibility.
+- [1. Single Responsibility Principle](#1-single-responsibility-principle-srp)
+- [2. Open/Closed Principle](#2-openclosed-principle-ocp)
+- [3. Liskov Substitution Principle](#3-liskov-substitution-principle-lsp)
+- [4. Interface Segregation Principle](#4-interface-segregation-principle-isp)
+- [5. Dependency Inversion Principle](#5-dependency-inversion-principle-dip)
 
+---
+
+## 1. Single Responsibility Principle (SRP)
+
+A class should have only one reason to change. In simple terms, each class should have one responsibility.
+
+### Bad Example
+
+```java
 class Order {
-
     public void calculateTotal() {
         // Calculate order amount
     }
@@ -29,26 +36,27 @@ class Order {
         // Generate invoice
     }
 }
+```
 
-What's wrong here?
+The `Order` class currently handles too many responsibilities:
 
-The Order class is doing too many things:
-1. Business calculations.
-2. Database operations.
-3. Email notifications.
-4. Invoice generation.
-Suppose the email provider changes. Why should we need to modify the Order class?
+1. Business calculations
+2. Database operations
+3. Email notifications
+4. Invoice generation
 
-This creates unnecessary coupling.
-Good example
-Separate responsibilities into different classes.
+If the email provider changes, the `Order` class would need modification even though email sending is unrelated to order behavior. This creates unnecessary coupling.
 
+### Good Example
+
+Separate responsibilities into classes with independent reasons to change.
+
+```java
 class Order {
     // Order details
 }
 
 class OrderCalculator {
-
     public double calculateTotal(Order order) {
         // Calculate total
         return 0;
@@ -56,86 +64,78 @@ class OrderCalculator {
 }
 
 class OrderRepository {
-
     public void save(Order order) {
         // Save to database
     }
 }
 
 class EmailService {
-
     public void sendConfirmation(Order order) {
         // Send email
     }
 }
 
 class InvoiceGenerator {
-
     public void generate(Order order) {
         // Generate invoice
     }
 }
+```
 
-"I would separate order calculation, persistence, notification and invoice generation because they have independent reasons to change. This improves maintainability, testability and reduces coupling."
+> I would separate order calculation, persistence, notification, and invoice generation because they have independent reasons to change. This improves maintainability, testability, and reduces coupling.
 
+**When to apply:** Almost every LLD problem, especially order management, parking lot, and booking systems.
 
-When to apply: Almost every LLD problem, especially Order Management, Parking Lot and Booking Systems.
+---
 
-## O — Open/Closed Principle (OCP)
+## 2. Open/Closed Principle (OCP)
 
-Definition: Software entities should be open for extension but closed for modification.
+Software entities should be open for extension but closed for modification.
 
-In simple words:
+You should be able to add new functionality without continuously modifying existing, working code.
 
-You should be able to introduce new functionality without continuously modifying existing working code.
-Bad example
-Suppose Amazon supports multiple payment methods.
+### Bad Example
 
+Suppose an Amazon payment service supports several payment methods.
+
+```java
 class PaymentService {
-
     public void pay(String type) {
-
         if (type.equals("UPI")) {
             // UPI payment
-        }
-        else if (type.equals("CARD")) {
+        } else if (type.equals("CARD")) {
             // Card payment
-        }
-        else if (type.equals("WALLET")) {
+        } else if (type.equals("WALLET")) {
             // Wallet payment
         }
     }
 }
+```
 
-Now tomorrow Amazon introduces a new payment method: Pay Later.
+If Amazon adds `Pay Later`, the existing `PaymentService` must be modified and another condition must be added. As payment methods increase, the class becomes harder to maintain.
 
-You need to modify the existing class and add another condition.
+### Good Example
 
-As payment methods increase, this class becomes difficult to maintain.
-Good example
-Introduce an interface.
+Introduce an interface and implement each payment method separately.
 
+```java
 interface PaymentMethod {
     void pay(double amount);
 }
-Implement different payment methods.
 
 class UpiPayment implements PaymentMethod {
-
     public void pay(double amount) {
         System.out.println("UPI payment");
     }
 }
 
 class CardPayment implements PaymentMethod {
-
     public void pay(double amount) {
         System.out.println("Card payment");
     }
 }
 
 class WalletPayment implements PaymentMethod {
-
     public void pay(double amount) {
         System.out.println("Wallet payment");
     }
@@ -143,26 +143,26 @@ class WalletPayment implements PaymentMethod {
 
 PaymentMethod payment = new UpiPayment();
 payment.pay(1000);
+```
 
+> I use an abstraction for payment methods so that new payment providers can be added without modifying the core payment processing logic. This reduces regression risk and improves extensibility.
 
+**When to apply:** Payment systems, delivery pricing, discounts, notification channels, and shipping strategies.
 
-Amazon interview explanation:
+---
 
-"I've used an abstraction for payment methods so that new payment providers can be introduced without modifying the core payment processing logic. This reduces regression risk and improves extensibility."
+## 3. Liskov Substitution Principle (LSP)
 
-When to apply: Payment systems, delivery pricing, discounts, notification channels and shipping strategies.
+Objects of a parent class should be replaceable with objects of its child classes without breaking the correctness of the program.
 
-## L — Liskov Substitution Principle (LSP)
-Definition: Objects of a parent class should be replaceable with objects of its child classes without breaking the correctness of the program.
+In simple terms, if class `B` extends class `A`, `B` should work wherever `A` is expected without unexpected behavior.
 
-In simple words:
+### Bad Example
 
-If class B extends class A, wherever A is expected, B should work correctly without unexpected behavior.
-Bad example
 Consider a basic bird hierarchy.
 
+```java
 class Bird {
-
     public void fly() {
         System.out.println("Flying");
     }
@@ -172,7 +172,6 @@ class Sparrow extends Bird {
 }
 
 class Penguin extends Bird {
-
     @Override
     public void fly() {
         throw new UnsupportedOperationException(
@@ -186,14 +185,15 @@ public void makeBirdFly(Bird bird) {
 }
 
 makeBirdFly(new Penguin());
+```
 
-Throws an exception.
+This throws an exception because the child class violates the behavior expected by the parent class.
 
-The child class violates the expected behavior of the parent class.
+### Good Example
 
-Good example
 Separate flying behavior from general bird behavior.
 
+```java
 abstract class Bird {
     public abstract void eat();
 }
@@ -202,10 +202,9 @@ interface Flyable {
     void fly();
 }
 
-Now:
 class Sparrow extends Bird implements Flyable {
-
-    public void eat() {}
+    public void eat() {
+    }
 
     public void fly() {
         System.out.println("Sparrow flying");
@@ -213,47 +212,44 @@ class Sparrow extends Bird implements Flyable {
 }
 
 class Penguin extends Bird {
-
-    public void eat() {}
+    public void eat() {
+    }
 }
+```
 
-So basically moved only common functionality to Bird class and not mandatory one to an flyable interface that any bird can implement or not as per need.
+Common behavior remains in `Bird`, while optional flight behavior is represented by `Flyable`. Only birds that can fly implement `Flyable`.
 
-Now only birds that can fly implement Flyable.
+### Amazon-Related Example
 
-Amazon-related example
-Imagine a delivery system:
-- Normal delivery.
-- Express delivery.
-- Same-day delivery.
-If all delivery options extend a common delivery contract, each should honor that contract.
+A delivery system might support:
 
-For example, if the base contract promises a delivery tracking ID, a child implementation shouldn't unexpectedly return null or throw an unsupported-operation exception.
+- Normal delivery
+- Express delivery
+- Same-day delivery
 
+If all delivery options extend a common delivery contract, each implementation must honor that contract. For example, if the base contract promises a delivery tracking ID, a child implementation should not unexpectedly return `null` or throw an unsupported-operation exception.
 
-## - I — Interface Segregation Principle (ISP)
-Definition: Clients should not be forced to depend on interfaces they don't use.
+---
 
-In simple words:
+## 4. Interface Segregation Principle (ISP)
 
-Prefer smaller, specific interfaces instead of one large interface containing unrelated methods.
-Bad example
-Imagine we have an interface for Amazon notification services
+Clients should not be forced to depend on interfaces they do not use.
 
+Prefer smaller, specific interfaces instead of a large interface containing unrelated methods.
+
+### Bad Example
+
+An Amazon notification interface may require every implementation to support email, SMS, and push notifications.
+
+```java
 interface NotificationService {
-
     void sendEmail();
-
     void sendSMS();
-
     void sendPushNotification();
 }
 
-Now suppose we create an EmailNotificationService.
-
 class EmailNotificationService
         implements NotificationService {
-
     public void sendEmail() {
         // Send email
     }
@@ -266,13 +262,15 @@ class EmailNotificationService
         throw new UnsupportedOperationException();
     }
 }
+```
 
-What's wrong?
+`EmailNotificationService` is forced to implement SMS and push notification methods that it does not need.
 
-EmailNotificationService is forced to implement SMS and push notification methods that it doesn't need.
-Good example
-Separate interfaces.
+### Good Example
 
+Separate the notification capabilities into focused interfaces.
+
+```java
 interface EmailSender {
     void sendEmail();
 }
@@ -285,42 +283,38 @@ interface PushNotificationSender {
     void sendPushNotification();
 }
 
-Now implementations only implement the required interfaces.
-
-class EmailNotificationService
-        implements EmailSender {
-
+class EmailNotificationService implements EmailSender {
     public void sendEmail() {
         // Send email
     }
 }
 
-class SmsNotificationService
-        implements SmsSender {
-
+class SmsNotificationService implements SmsSender {
     public void sendSMS() {
         // Send SMS
     }
 }
+```
 
-Amazon interview explanation:
+> I divide notification contracts into smaller interfaces so implementations depend only on capabilities they actually require. This avoids unnecessary dependencies and makes implementations easier to test.
 
-"I've divided the notification contract into smaller interfaces so implementations only depend on capabilities they actually require. This avoids unnecessary dependencies and makes implementations easier to test."
+**When to apply:** Notification systems, payment gateways, seller applications, file storage, and external service integrations.
 
-When to apply: Notification systems, payment gateways, seller applications, file storage and external service integrations.
+---
 
-## 5. D — Dependency Inversion Principle (DIP)
+## 5. Dependency Inversion Principle (DIP)
 
 - High-level modules should not depend on low-level modules.
 - Both should depend on abstractions.
-- Abstractions should not depend on details.
-In simple words:
+- Abstractions should not depend on implementation details.
 
-Your business logic should depend on interfaces, not directly on specific implementations.
+In simple terms, business logic should depend on interfaces, not directly on specific implementations.
 
-This is particularly important in Spring Boot applications.
+This principle is especially important in Spring applications.
 
-Without DIP (tightly coupled design)
+### Bad Example
+
+```java
 class Keyboard {
     public void type() {
         System.out.println("Typing...");
@@ -334,21 +328,26 @@ class Window98Machine {
         keyboard = new Keyboard();
     }
 }
+```
 
-Problem:
-- Window98Machine directly depends on the concrete Keyboard class.
-- If you want to use a wireless keyboard or another type of keyboard, you need to modify the machine's implementation.
+`Window98Machine` directly depends on the concrete `Keyboard` class:
 
-- High-level module (Window98Machine) depends directly on a low-level implementation (Keyboard).
-Apply DIP using an interface
-First, create an abstraction:
+- A wired or wireless keyboard would require a code change.
+- The high-level module depends directly on a low-level implementation.
 
+### Good Example
+
+First, create an abstraction.
+
+```java
 interface Keyboard {
     void type();
 }
+```
 
-Implement it:
+Implement the abstraction:
 
+```java
 class WiredKeyboard implements Keyboard {
     public void type() {
         System.out.println("Wired keyboard typing");
@@ -360,11 +359,12 @@ class WirelessKeyboard implements Keyboard {
         System.out.println("Wireless keyboard typing");
     }
 }
+```
 
-Now modify the machine:
+Then inject the abstraction into the machine.
 
+```java
 class Window98Machine {
-
     private Keyboard keyboard;
 
     public Window98Machine(Keyboard keyboard) {
@@ -375,21 +375,25 @@ class Window98Machine {
         keyboard.type();
     }
 }
+```
 
-Create the objects
+Create and use the objects:
+
+```java
 public class Main {
     public static void main(String[] args) {
-
         Keyboard keyboard = new WirelessKeyboard();
-
         Window98Machine machine =
             new Window98Machine(keyboard);
 
         machine.startTyping();
     }
 }
+```
 
-![alt text](image.png)
+![Dependency inversion and dependency injection](image.png)
 
-- DIP: High-level and low-level modules should depend on abstractions.
-- DI (Dependency Injection): A technique to provide dependencies from outside rather than creating them internally.
+### Dependency Inversion vs. Dependency Injection
+
+- **Dependency Inversion Principle (DIP):** High-level and low-level modules should depend on abstractions.
+- **Dependency Injection (DI):** Dependencies are provided from outside a class rather than being created internally.
