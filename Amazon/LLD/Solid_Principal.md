@@ -1,8 +1,10 @@
 # **SOLID Design Principles**
 
 Benifits of using Solid Principles:
-- Improves maintainability, testability and reduces coupling.
-- Improves extensibility.
+- Improves maintainability & testability.
+- Reduces coupling.
+- Improves extensibility. Safer feature additions.
+- More reuse & smoother teamwork. Less technical debt over time.
 
 ## 1. S — Single Responsibility Principle (SRP)
 A class should have only one reason to change.
