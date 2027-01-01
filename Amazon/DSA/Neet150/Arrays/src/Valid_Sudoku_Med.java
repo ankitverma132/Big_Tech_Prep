@@ -10,18 +10,19 @@ public class Valid_Sudoku_Med {
             if (arr[i] == '.') {
                 continue;
             }
-            if(set.contains(arr[i])){
+            if (set.contains(arr[i])) {
                 return false;
             }
             set.add(arr[i]);
         }
         return true;
     }
+
     public static boolean isValidSudoku(char[][] board) {
 
         // Checking rows
         for (int i = 0; i < board.length; i++) {
-            if(!isUniqueArray(board[i])){
+            if (!isUniqueArray(board[i])) {
                 return false;
             }
         }
@@ -31,12 +32,12 @@ public class Valid_Sudoku_Med {
             for (int i = 0; i < board.length; i++) {
                 arr[i] = board[i][j];
             }
-            if(!isUniqueArray(arr)){
+            if (!isUniqueArray(arr)) {
                 return false;
             }
         }
-        for (int i = 0; i < board.length; i=i+3) {
-            for (int j=0; j < board[0].length; j=j+3) {
+        for (int i = 0; i < board.length; i = i + 3) {
+            for (int j = 0; j < board[0].length; j = j + 3) {
                 HashSet<Character> set = new HashSet<>();
                 for (int k = i; k < i + 3; k++) {
                     for (int l = j; l < j + 3; l++) {
@@ -49,6 +50,37 @@ public class Valid_Sudoku_Med {
                         set.add(board[k][l]);
                     }
                 }
+            }
+        }
+        return true;
+    }
+
+    public static boolean isValidSudokuBtrAprch(char[][] board) {
+
+        HashSet<Character>[] rows = new HashSet[board.length];
+        HashSet<Character>[] cols = new HashSet[board.length];
+        HashSet<Character>[] boxes = new HashSet[board.length];
+
+        for (int i = 0; i < board.length; i++) {
+            rows[i] = new HashSet<>();
+            cols[i] = new HashSet<>();
+            boxes[i] = new HashSet<>();
+        }
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
+                if (board[i][j] == '.') {
+                    continue;
+                }
+                int boxIndex = (i / 3) * 3 + (j / 3);
+                if (rows[i].contains(board[i][j]) || cols[j].contains(board[i][j])
+                        || boxes[boxIndex].contains(board[i][j])) {
+                    return false;
+                } else {
+                    rows[i].add(board[i][j]);
+                    cols[j].add(board[i][j]);
+                    boxes[boxIndex].add(board[i][j]);
+                }
+
             }
         }
         return true;
@@ -89,9 +121,19 @@ public class Valid_Sudoku_Med {
                 {'.', '2', '.', '9', '.', '.', '.', '.', '.'},
                 {'.', '.', '4', '.', '.', '.', '.', '.', '.'}
         };
-//        System.out.println(isValidSudoku(board1)); // true
-//        System.out.println(isValidSudoku(board2)); // false
-        System.out.println(isValidSudoku(board3)); // false
+        char[][] board4 = {{'.', '8', '7', '6', '5', '4', '3', '2', '1'},
+                {'2', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'3', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'4', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'5', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'6', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'7', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'8', '.', '.', '.', '.', '.', '.', '.', '.'},
+                {'9', '.', '.', '.', '.', '.', '.', '.', '.'}};
+        System.out.println(isValidSudokuBtrAprch(board1)); // true
+        System.out.println(isValidSudokuBtrAprch(board2)); // false
+        System.out.println(isValidSudokuBtrAprch(board3)); // false
+        System.out.println(isValidSudokuBtrAprch(board4)); // false
     }
 
 
