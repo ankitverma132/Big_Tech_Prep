@@ -20,6 +20,7 @@
 ### What Amazon expects at SDE-2 LLD
 
 You should be comfortable with these skills:
+
 1. Requirement gathering and clarification.
 2. Identifying entities, classes and responsibilities.
 3. Applying OOP principles and SOLID.
@@ -62,23 +63,18 @@ Learn these patterns in Java:
 ### 60-minute LLD exercise
 
 1. 5–10 minutes: Requirements
-
    Identify functional requirements and clarify assumptions.
 
 2. 10 minutes: Entities and relationships
-
    Identify classes, interfaces and responsibilities.
 
 3. 10 minutes: Class diagram
-
    Draw relationships and important methods.
 
 4. 20–25 minutes: Java implementation
-
    Write clean, working code.
 
 5. 10 minutes: Improvements
-
    Discuss SOLID, design patterns, edge cases and concurrency.
 
 ### Practice Problems
@@ -102,3 +98,16 @@ Learn these patterns in Java:
 - File download system
 - LRU cache
 - Elevator - asked in a face-to-face interview
+
+## Companies
+
+| Rank | Company | Target level | Difficulty |
+| ---: | --- | --- | --- |
+| 1 | Uber | Senior SWE | Very High |
+| 2 | Atlassian | Senior SWE | Very High |
+| 3 | Flipkart | SDE-3 | High |
+| 4 | Amazon | SDE-2 / L5 | High |
+| 5 | Microsoft | Senior SWE | High |
+| 6 | Kotak | SDE-3 | Medium–High |
+| 7 | MongoDB | Senior SWE | High |
+| 8 | Salesforce | Senior SWE | High |
