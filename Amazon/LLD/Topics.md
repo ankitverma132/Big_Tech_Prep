@@ -116,3 +116,4 @@
 Index:
 Solid Principles
 Strategy Design Pattern
+Observer Design Pattern & Youtube Notification System
