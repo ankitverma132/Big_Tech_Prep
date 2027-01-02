@@ -1,4 +1,4 @@
-# Observer Design Pattern
+# **Observer Design Pattern & Youtube Notification System**
 
 The Observer Pattern is a behavioural design pattern where one object (Subject) maintains a list of dependent objects (Observers) and automatically notifies them whenever its state changes.
 
