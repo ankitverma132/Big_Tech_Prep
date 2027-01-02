@@ -59,7 +59,7 @@ public class Prod_Of_Array_ExceptSelf_Mid {
 
 
     public static void main(String[] args) {
-        int arr[] = {-1,1,0,-3,3};
+        int arr[] = {1,2,3,4};
         int[] res = productExceptSelfPrefSuf(arr);
         for (int i = 0; i < res.length; i++) {
             System.out.println(res[i]);
